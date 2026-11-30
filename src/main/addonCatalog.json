@@ -2,15 +2,15 @@
   "schemaVersion": 1,
   "packages": {
     "keystrokes-mac": {
-      "version": "1.0.0",
-      "url": "https://github.com/sirbull/reccut/releases/download/addons-v1.0.0/reccut-keystrokes-mac-1.0.0.zip",
+      "version": "1.0.1",
+      "url": "https://github.com/sirbull/reccut/releases/download/addons-v1.0.1/reccut-keystrokes-mac-1.0.1.zip",
       "size": 140616,
-      "sha256": "64bc9c251cb5808cd6a6f37d7564cda5226dd1fd4d55faf69fc8765aa5121d83",
+      "sha256": "c3b72d1b40fe60df0c6d6f0f07974463674a171f878aaaac4413dd6a9df61ecd",
       "files": [
         {
           "path": "reccut-keystrokes-mac",
           "size": 134928,
-          "sha256": "7c553106596d7c4803a180a8c5718ac228abe8cd6522ff91390b0e5dd40720ad",
+          "sha256": "3cfd17b6dd0fd28eb7d5116f4ef6431774193234dc478330ad40874500e3f716",
           "executable": true
         },
         {
@@ -26,15 +26,15 @@
       ]
     },
     "keystrokes-win-x64": {
-      "version": "1.0.0",
-      "url": "https://github.com/sirbull/reccut/releases/download/addons-v1.0.0/reccut-keystrokes-win-x64-1.0.0.zip",
+      "version": "1.0.1",
+      "url": "https://github.com/sirbull/reccut/releases/download/addons-v1.0.1/reccut-keystrokes-win-x64-1.0.1.zip",
       "size": 26696,
-      "sha256": "376b1da1bac9f2d8d3dad73b02504fa633aba5812b9645b71e8b379e518dfc4a",
+      "sha256": "790d64815161dc43cf72529b158f982eec8e900165326a718c0bd484e07f8529",
       "files": [
         {
           "path": "reccut-keystrokes-win-x64.exe",
           "size": 20992,
-          "sha256": "e24a0a71013072fac7deb9cce46d409309e59fd8bef90e857070d83783520128",
+          "sha256": "584d542cff8f61e293267ace1feb60bf7553905a84bac765f36c119a82556a60",
           "executable": true
         },
         {
@@ -50,10 +50,10 @@
       ]
     },
     "keystrokes-linux-x64": {
-      "version": "1.0.0",
-      "url": "https://github.com/sirbull/reccut/releases/download/addons-v1.0.0/reccut-keystrokes-linux-x64-1.0.0.zip",
+      "version": "1.0.1",
+      "url": "https://github.com/sirbull/reccut/releases/download/addons-v1.0.1/reccut-keystrokes-linux-x64-1.0.1.zip",
       "size": 28444,
-      "sha256": "3f64f7819e756774becf3ab2bd9f1d5bd3ea1600d560e6fa6858dd97c285df54",
+      "sha256": "6f85708d1f517070e6198204d143c11a0050342842891d01c5f880a756a73e3a",
       "files": [
         {
           "path": "reccut-keystrokes-linux-x64",
@@ -74,15 +74,15 @@
       ]
     },
     "voxcpm-mac": {
-      "version": "1.0.0",
-      "url": "https://github.com/sirbull/reccut/releases/download/addons-v1.0.0/reccut-voxcpm-mac-1.0.0.zip",
-      "size": 5408713,
-      "sha256": "9828488c2eb74dfc2e2dec0b2e387cab0cd562565f4f6e438539b9854dbbc7d8",
+      "version": "1.0.1",
+      "url": "https://github.com/sirbull/reccut/releases/download/addons-v1.0.1/reccut-voxcpm-mac-1.0.1.zip",
+      "size": 5409017,
+      "sha256": "2f62e51f9c6088460eb6328f9930f06978bcb9a3b64a4f853c1067f009d0877e",
       "files": [
         {
           "path": "reccut-voxcpm-mac",
-          "size": 5406304,
-          "sha256": "84043abc46432b623827dcb71fd46491835486e3e03933cd3f4b3c149cbacf6e",
+          "size": 5406608,
+          "sha256": "c0eb17cb95e5e84e91240ddc7a4bf5c5ca7e801e8a85a6e663b6a56cc8512e4b",
           "executable": true
         },
         {
@@ -93,10 +93,10 @@
       ]
     },
     "voxcpm-nb": {
-      "version": "1.0.0",
-      "url": "https://github.com/sirbull/reccut/releases/download/addons-v1.0.0/reccut-voxcpm-nb-1.0.0.zip",
+      "version": "1.0.1",
+      "url": "https://github.com/sirbull/reccut/releases/download/addons-v1.0.1/reccut-voxcpm-nb-1.0.1.zip",
       "size": 721851,
-      "sha256": "dfe1f71c29ed7654e6940cb75b5987c872f9c7b54c2a652ec6282081947d2cbe",
+      "sha256": "fc8d9620f76cdd5be2c4307c45365626bf8abf3b1b3c122b8fbe0a8396be0ca1",
       "files": [
         {
           "path": "reccut-voxcpm-nb-female-1.wav",
@@ -116,10 +116,10 @@
       ]
     },
     "voxcpm-en-us": {
-      "version": "1.0.0",
-      "url": "https://github.com/sirbull/reccut/releases/download/addons-v1.0.0/reccut-voxcpm-en-us-1.0.0.zip",
+      "version": "1.0.1",
+      "url": "https://github.com/sirbull/reccut/releases/download/addons-v1.0.1/reccut-voxcpm-en-us-1.0.1.zip",
       "size": 831235,
-      "sha256": "e71433414b763ab35558dbbee39d76969022611cc42eb26f7e6501a308100e55",
+      "sha256": "47f22532645f11995a906c624ec2fac65ba137f09cf44db631561ae56fabe15b",
       "files": [
         {
           "path": "reccut-voxcpm-en-us-female-1.wav",
@@ -139,10 +139,10 @@
       ]
     },
     "voxcpm-sv": {
-      "version": "1.0.0",
-      "url": "https://github.com/sirbull/reccut/releases/download/addons-v1.0.0/reccut-voxcpm-sv-1.0.0.zip",
+      "version": "1.0.1",
+      "url": "https://github.com/sirbull/reccut/releases/download/addons-v1.0.1/reccut-voxcpm-sv-1.0.1.zip",
       "size": 600823,
-      "sha256": "61e2ba5930cc5f6c4e43c45fc58ec180df57473a4503b8eba1f2013f4e955d7c",
+      "sha256": "516b40167a001e811ef0b3e164c468047db184b9496e01002d1f3d2c3b543558",
       "files": [
         {
           "path": "reccut-voxcpm-sv-female-1.wav",
@@ -162,10 +162,10 @@
       ]
     },
     "voxcpm-da": {
-      "version": "1.0.0",
-      "url": "https://github.com/sirbull/reccut/releases/download/addons-v1.0.0/reccut-voxcpm-da-1.0.0.zip",
+      "version": "1.0.1",
+      "url": "https://github.com/sirbull/reccut/releases/download/addons-v1.0.1/reccut-voxcpm-da-1.0.1.zip",
       "size": 616183,
-      "sha256": "b17d8c181752c05ccd47d155f2de64af5c0d4b1b4420c7511c2c32e51644bc99",
+      "sha256": "ef253395a04fa54a56c65b4eb48d27c28ac347cca06a1ec82f6ba80f9bc4a938",
       "files": [
         {
           "path": "reccut-voxcpm-da-female-1.wav",
@@ -185,10 +185,10 @@
       ]
     },
     "voxcpm-de": {
-      "version": "1.0.0",
-      "url": "https://github.com/sirbull/reccut/releases/download/addons-v1.0.0/reccut-voxcpm-de-1.0.0.zip",
+      "version": "1.0.1",
+      "url": "https://github.com/sirbull/reccut/releases/download/addons-v1.0.1/reccut-voxcpm-de-1.0.1.zip",
       "size": 662263,
-      "sha256": "1b1bd0080e04092e397ad5bb5b5b1e04612ef31d365e4ae6f1ef9a4fcc995288",
+      "sha256": "5191ebb59e49a57239537a7d6c0e5253ba2c1edc5673fdb17fc80e9d1fe290ec",
       "files": [
         {
           "path": "reccut-voxcpm-de-female-1.wav",

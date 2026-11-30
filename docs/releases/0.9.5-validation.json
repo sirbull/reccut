@@ -1,0 +1,27 @@
+{
+  "date": "2026-11-30",
+  "version": "0.9.5",
+  "packageVersion": "0.9.5",
+  "lockVersion": "0.9.5",
+  "about": {
+    "passed": true,
+    "runtimeVersion": "0.9.5",
+    "displayedVersion": "Version 0.9.5",
+    "screenshot": "../media/about-0.9.5.png",
+    "method": "npm start with an isolated temporary profile; selected the custom About Reccut item in the application menu; checked rendered text and screenshot"
+  },
+  "tests": {
+    "command": "npm test",
+    "passed": 1150,
+    "failed": 0
+  },
+  "addOns": {
+    "release": "https://github.com/sirbull/reccut/releases/tag/addons-v1.0.1",
+    "workflowRun": 46515376487,
+    "command": "node scripts/verify-addon-packages.mjs <downloaded artifact> <downloaded artifact>/addonCatalog.json",
+    "packagesVerified": 9,
+    "checks": "Archive sizes, SHA-256 hashes and all individual contents verified before publishing the add-on release; verified catalog copied to src/main/addonCatalog.json"
+  },
+  "build": "npm run build and npm start rebuilt successfully",
+  "platformInstallers": "Built and verified separately through the tagged GitHub Actions release workflow."
+}

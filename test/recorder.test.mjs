@@ -51,9 +51,10 @@ function setup({ getUserMedia, active = true, savedSettings = {}, apiOverrides =
     get: (target, key) => target[key] ?? (() => {}),
   });
   const module = { exports: {} };
+  const inputEvents = new EventTarget();
   vm.runInNewContext(bundle, {
     module, exports: module.exports, console,
-    window: { api }, localStorage: { getItem: () => JSON.stringify(savedSettings), setItem() {} },
+    window: { api, addEventListener: inputEvents.addEventListener.bind(inputEvents), removeEventListener: inputEvents.removeEventListener.bind(inputEvents) }, localStorage: { getItem: () => JSON.stringify(savedSettings), setItem() {} },
     navigator: { mediaDevices: {
       enumerateDevices: async () => devices,
       addEventListener: (_, callback) => { deviceChange = callback; },
