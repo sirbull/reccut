@@ -18,7 +18,10 @@ const fmtBytes = (b) => (b >= 1e9 ? `${(b / 1e9).toFixed(2)} GB` : b >= 1e6 ? `$
 
 export async function openProjectWithDialog() {
   const file = await api.openProjectDialog();
-  if (!file) return false;
+  return file ? openProject(file) : false;
+}
+
+async function openProject(file) {
   await saveNow();
   try {
     await openProjectFile(file);
@@ -50,6 +53,10 @@ export function NewProjectDialog() {
   const [name, setName] = useState('');
   const [location, chooseLocation] = useLocation();
   const [busy, setBusy] = useState(false);
+  const [recent, setRecent] = useState([]);
+  useEffect(() => {
+    if (required) api.listProjects().then((l) => setRecent(l.slice(0, 5)));
+  }, [required]);
   const close = () => !required && (commands.newProjectOpen.value = false);
   const sep = api.platform === 'win32' ? '\\' : '/';
   const finalName = name.trim() || defaultProjectName();
@@ -88,7 +95,16 @@ export function NewProjectDialog() {
         </>
       }
     >
-      {required && <p class="lead">Start by creating a project. Recordings, imported media, optimized media and exports are kept together in the project folder.</p>}
+      {recent.length > 0 && (
+        <Row label="Recent Projects" stacked>
+          <div class="project-list">
+            {recent.map((it) => (
+              <ProjectRow key={it.path} it={it} onOpen={() => openProject(it.path)} />
+            ))}
+          </div>
+        </Row>
+      )}
+      {required && <p class="lead">{recent.length ? 'Or create a new project.' : 'Start by creating a project.'} Recordings, imported media, optimized media and exports are kept together in the project folder.</p>}
       <Row label="Name" stacked>
         <input class="text-input" placeholder={defaultProjectName()} value={name} autoFocus onInput={(e) => setName(e.currentTarget.value)} onKeyDown={(e) => e.key === 'Enter' && create()} />
       </Row>
@@ -197,6 +213,23 @@ function ProjectInfo({ onRenamed }) {
   );
 }
 
+function ProjectRow({ it, onOpen, children }) {
+  return (
+    <div class={`project-item${it.path === projectPath.value ? ' current' : ''}`}>
+      <button class="open" title={it.path} onClick={onOpen}>
+        <FolderOpen size={16} />
+        <div>
+          <b>{it.name}</b>
+          <span>
+            {new Date(it.modified).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })} · {formatDuration(it.duration)} · {it.folder}
+          </span>
+        </div>
+      </button>
+      {children}
+    </div>
+  );
+}
+
 export function ProjectsDialog() {
   const [list, setList] = useState(null);
   const load = () => api.listProjects().then(setList);
@@ -256,26 +289,9 @@ export function ProjectsDialog() {
         {list === null && <p class="dim">Loading</p>}
         {list?.length === 0 && <p class="dim">No projects yet.</p>}
         {list?.map((it) => (
-          <div key={it.path} class={`project-item${it.path === projectPath.value ? ' current' : ''}`}>
-            <button
-              class="open"
-              title={it.path}
-              onClick={async () => {
-                await saveNow();
-                await openProjectFile(it.path);
-                close();
-              }}
-            >
-              <FolderOpen size={16} />
-              <div>
-                <b>{it.name}</b>
-                <span>
-                  {new Date(it.modified).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })} · {formatDuration(it.duration)} · {it.folder}
-                </span>
-              </div>
-            </button>
+          <ProjectRow key={it.path} it={it} onOpen={async () => (await openProject(it.path)) && close()}>
             <IconButton icon={MoreHorizontal} size={15} title="More" onClick={() => itemMenu(it)} />
-          </div>
+          </ProjectRow>
         ))}
       </div>
     </Modal>
