@@ -5,7 +5,8 @@ import os from 'node:os';
 import path from 'node:path';
 import Module, { createRequire } from 'node:module';
 
-const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'reccut-move-')));
+// Expand Windows 8.3 aliases too, matching the native realpath used by project moves.
+const tmp = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'reccut-move-')));
 const originalLoad = Module._load;
 Module._load = (request, ...args) => request === 'electron'
   ? { app: { getPath: () => tmp }, shell: {} }

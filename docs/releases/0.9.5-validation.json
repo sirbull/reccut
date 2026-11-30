@@ -23,5 +23,9 @@
     "checks": "Archive sizes, SHA-256 hashes and all individual contents verified before publishing the add-on release; verified catalog copied to src/main/addonCatalog.json"
   },
   "build": "npm run build and npm start rebuilt successfully",
-  "platformInstallers": "Built and verified separately through the tagged GitHub Actions release workflow."
+  "platformInstallers": "Built and verified separately through the tagged GitHub Actions release workflow.",
+  "testHarnessFixes": [
+    "Recorder window mock supports addEventListener and removeEventListener.",
+    "Project move fixture expands Windows 8.3 temporary-directory aliases with native realpath before comparing saved paths."
+  ]
 }
