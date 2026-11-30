@@ -5,7 +5,7 @@ const FIELDS=['id','title','preview','videoPreview','full','width','height','aut
 const mediaOf=kind=>kind==='video'?'video':kind==='music'||kind==='sfx'?'audio':'image';
 function https(value,hosts){const u=new URL(value);if(u.protocol!=='https:'||u.username||u.password||u.port&&u.port!=='443'||!u.hostname.includes('.')||/^(localhost|127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.)/.test(u.hostname)||u.hostname.endsWith('.local')||u.hostname.startsWith('['))throw Error('Only public HTTPS URLs are supported.');if(hosts&&!hosts.includes(u.hostname))throw Error('Source URL is outside its declared hosts.');return u;}
 // A mapping path is a dotted path or a list of them; the first non-empty value wins.
-// Sources whose response shape is not documented (Magnific MCP) list the likely names.
+// A source may declare fallback paths for older response formats.
 const paths=v=>typeof v==='string'||Array.isArray(v)&&v.length&&v.length<=10&&v.every(x=>typeof x==='string');
 function checkResults(r,needPreview){
  if(!r||!paths(r.items)||!r.fields||!r.fields.id||!r.fields.full||needPreview&&!r.fields.preview)throw Error('Missing result mapping.');
@@ -30,16 +30,20 @@ function validateSource(raw){
 }
 function at(value,path){if(!path)return value;return path.split('.').reduce((v,k)=>['__proto__','prototype','constructor'].includes(k)?undefined:v?.[k],value);}
 function pick(value,list){for(const path of [].concat(list)){const v=at(value,path);if(v!==undefined&&v!==null&&v!==''&&typeof v!=='object')return v;if(Array.isArray(v))return v;}}
-function mapResults(p,data,{results=p.results,kind='photo'}={}){
- const media=mediaOf(kind),list=Array.isArray(data)?data:pick(data,results.items);if(!Array.isArray(list))return[];
- return list.slice(0,60).flatMap(row=>{const item={provider:p.id,providerName:p.name,kind,media};for(const [key,path]of Object.entries(results.fields)){const v=pick(row,path);item[key]=Array.isArray(v)?'':String(v??'').slice(0,3000);}
+function mapResults(p,data,{results=p.results,kind='photo',strict=false}={}){
+ const media=mediaOf(kind),list=Array.isArray(data)?data:pick(data,results.items);
+ const unreadable=()=>{const error=Error('The service returned search results that Reccut could not read.');error.code='STOCK_RESPONSE_UNSUPPORTED';return error;};
+ if(!Array.isArray(list)){if(strict)throw unreadable();return[];}
+ const mapped=list.slice(0,60).flatMap(row=>{const item={provider:p.id,providerName:p.name,kind,media};for(const [key,path]of Object.entries(results.fields)){const v=pick(row,path);item[key]=Array.isArray(v)?'':String(v??'').slice(0,3000);}
   if(media==='video'&&p.hosts?.includes('api.pexels.com')&&Array.isArray(row.video_files)){
    const files=row.video_files.filter(f=>f.file_type==='video/mp4'&&f.link&&Number(f.width)>0&&Number(f.height)>0).sort((a,b)=>a.width*a.height-b.width*b.height);
    if(files.length)item.videoPreview=files[0].link;
   }
-  item.kind=kind;if(!item.id||!item.full||!item.preview&&media!=='audio')return[];try{if(item.preview)https(item.preview);https(item.full);if(item.pageUrl)https(item.pageUrl);if(item.authorUrl)https(item.authorUrl);}catch{return[];}
+  item.kind=kind;if(!item.id||!item.full&&p.format!=='reccut-mcp-source-v1'||!item.preview&&media!=='audio')return[];try{if(item.preview)https(item.preview);if(item.full)https(item.full);if(item.pageUrl)https(item.pageUrl);if(item.authorUrl)https(item.authorUrl);}catch{return[];}
   if(item.videoPreview){try{https(item.videoPreview);}catch{delete item.videoPreview;}}
   item.license=item.license||p.license||'';item.licenseUrl=item.licenseUrl||p.licenseUrl||'';if(p.id==='openverse'&&!['cc0','pdm','by','by-sa'].includes(item.license.toLowerCase()))return[];return[item];});
+ if(strict&&list.length&&!mapped.length)throw unreadable();
+ return mapped;
 }
 function credits(items){return[...new Set(items.filter(Boolean).map(s=>`${s.title||'Image'}: ${s.author||'Unknown author'} / ${s.providerName||s.provider}${s.license?' · '+s.license+(s.licenseVersion?' '+s.licenseVersion:''):''}${s.pageUrl?'\n'+s.pageUrl:''}${s.licenseUrl?'\nLicense: '+s.licenseUrl:''}`))].join('\n\n');}
 module.exports={https,validateSource,mapResults,at,pick,credits,KINDS,mediaOf};

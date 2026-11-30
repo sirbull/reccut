@@ -15,23 +15,26 @@ if (!electron.app) {
   const profile = process.argv[2] || fs.mkdtempSync(path.join(os.tmpdir(), 'reccut-stock-ui-'));
   fs.mkdirSync(path.join(profile, 'videos'));
   app.setPath('appData', profile); app.setPath('userData', path.join(profile, 'profile')); app.setPath('videos', path.join(profile, 'videos'));
-  const config = { enabled: true, availablePlugins: [], providers: [
+  const config = { enabled: true, availablePlugins: [{id:'pexels-personal',name:'Pexels',description:'Photos and videos with your own Pexels API key.',kinds:['photo','video'],keyHelpUrl:'https://www.pexels.com/api/'}], providers: [
     { id: 'openverse', name: 'Openverse', enabled: true, kinds: ['photo', 'music', 'sfx'] },
-    { id: 'pixabay-personal', name: 'Pixabay', enabled: true, kinds: ['photo', 'illustration', 'vector', 'video'], requiresKey: true, hasKey: true },
+    { id:'magnific',name:'Magnific',enabled:true,kinds:['photo','vector','icon','video'],signIn:true,signedIn:true,costsCredits:true,costAccepted:false,homepage:'https://www.magnific.com/' },
+    { id: 'pixabay-personal', name: 'Pixabay', enabled: true, kinds: ['photo', 'illustration', 'vector', 'video'], requiresKey: true, hasKey: true, ready:true,plugin:true,keyLabel:'Pixabay API key',keyHelpUrl:'https://pixabay.com/api/docs/',homepage:'https://pixabay.com/' },
   ] };
   const clip = path.join(profile, 'preview.mp4');
   const ffmpeg = require('node:child_process').spawnSync(require('../src/main/ffmpeg').getFfmpegPath(), ['-hide_banner','-loglevel','error','-f','lavfi','-i','testsrc2=size=160x90:rate=12','-t','4','-c:v','libx264','-pix_fmt','yuv420p','-g','12','-movflags','+faststart','-an',clip]);
   if(ffmpeg.status!==0)throw Error(ffmpeg.stderr?.toString()||'Could not generate preview fixture');
-  const searches = [], videoRequests = [];
+  const searches = [], videoRequests = [], approvals = [];
   let releasePreview;
-  let late;
+  let late, unreadable=true;
   const handle = ipcMain.handle.bind(ipcMain);
   ipcMain.handle = (channel, handler) => {
     if (channel === 'stock:settings') handler = () => structuredClone(config);
+    if (channel === 'stock:acceptCosts') handler = (_event,id) => {approvals.push(id);config.providers.find(p=>p.id===id).costAccepted=true;return structuredClone(config);};
     if (channel === 'stock:preview') handler = () => path.join(__dirname, '../assets/icon.png');
     if (channel === 'stock:videoPreview') handler = (_event,token) => {videoRequests.push(token);return videoRequests.length===1?new Promise(resolve=>{releasePreview=()=>resolve(clip);}):clip;};
     if (channel === 'stock:search') handler = async (_event, req) => {
       searches.push(req);
+      if(req.query==='unsupported'&&unreadable){unreadable=false;return {items:[],more:false,offline:true,errors:[{provider:'magnific',providerName:'Magnific',code:'response',message:'Magnific returned results that Reccut could not read.'}]};}
       const response = { items: [{ token: `${req.provider || 'all'}:${req.query}:${req.page}`, title: `${req.provider || 'all'} ${req.query} ${req.page}`, providerName: 'Fixture', media: req.kind==='video'?'video':'audio', preview:req.kind==='video', kind: req.kind, license: 'CC0', author: 'Test' }], more: req.page === 1 };
       if (req.query === 'slow') return new Promise(resolve => { late = () => resolve(response); });
       return response;
@@ -136,6 +139,28 @@ if (!electron.app) {
         await click('Services…', `document.querySelector('.stock-window')`);
         await wait(`!!document.querySelector('[aria-label="Stock Services"]')`);
         await wait(`(()=>{const d=document.querySelector('[aria-label="Stock Services"]'),r=d.getBoundingClientRect();return d.contains(document.elementFromPoint(r.x+30,r.y+25))})()`);
+        assert.equal(await js(`document.querySelector('[data-stock-provider="magnific"] .stock-service-status').textContent`),'Signed in · activation needed');
+        assert.ok(await js(`document.querySelector('[data-stock-provider="magnific"] .stock-service-notice').textContent.includes('You are connected')`));
+        assert.equal(approvals.length,0,'opening services never accepts credit use');
+        await js(`document.querySelector('[data-stock-provider="magnific"]').scrollIntoView({block:'center'})`);
+        await pause(200);
+        const spacing=await js(`(()=>{const buttons=[...document.querySelectorAll('[data-stock-provider="magnific"] .stock-service-actions > button')];return buttons.map(b=>{const r=b.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width}})})()`);
+        assert.equal(spacing.length,3);
+        assert.ok(spacing.every(b=>Math.abs(b.y-spacing[0].y)<1),'related service actions share a row');
+        assert.equal(Math.round(spacing[1].x-spacing[0].x-spacing[0].w),8,'service actions have a consistent gap');
+        fs.writeFileSync(path.join(os.tmpdir(),'reccut-stock-services.png'),(await win.webContents.capturePage()).toPNG());
+        await click('Enable Magnific…', `document.querySelector('[data-stock-provider="magnific"]')`);
+        await wait(`!!document.querySelector('.stock-cost-dialog')`);
+        await pause(200); // Let the dialog finish opening and attach its keyboard handler.
+        win.webContents.sendInputEvent({type:'keyDown',keyCode:'Escape'});
+        win.webContents.sendInputEvent({type:'keyUp',keyCode:'Escape'});
+        await wait(`!document.querySelector('.stock-cost-dialog')`);
+        assert.equal(approvals.length,0,'canceling keeps credit consent off');
+        assert.ok(await js(`!!document.querySelector('[aria-label="Stock Services"]')`),'canceling activation keeps settings open');
+        await js(`document.querySelector('.stock-services-dialog').style.width='420px'`);
+        await pause(150);
+        assert.ok(await js(`(()=>{const d=document.querySelector('.stock-services-dialog .modal-body');return d.scrollWidth<=d.clientWidth})()`),'settings reflow without horizontal scrolling in narrow windows');
+        await js(`document.querySelector('.stock-services-dialog').style.width='700px'`);
         await click('Done', `document.querySelector('[aria-label="Stock Services"]')`);
         await js(`document.querySelector('.stock-window [aria-label="Put Back in Panel"]').click()`);
         await wait(`!document.querySelector('.stock-window')`);
@@ -148,6 +173,33 @@ if (!electron.app) {
         assert.ok(await js(`document.querySelector('.stock-browser').textContent.includes('unavailable')`));
         await click('All services', `document.querySelector('.stock-browser')`);
         await wait(`document.querySelector('.stock-grid')?.textContent.includes('all forest 1')`);
+        // A signed-in account goes directly to activation, without a second sign-in.
+        await click('Videos', `document.querySelector('.stock-browser')`);
+        await pause(500);
+        const beforeConsent=searches.length;
+        await click('Magnific', `document.querySelector('.stock-browser')`);
+        await wait(`!!document.querySelector('.stock-cost-dialog')`);
+        assert.equal(await js(`!!document.querySelector('.stock-services-dialog')`),false,'the service chip opens the missing step directly');
+        await pause(500);
+        assert.equal(searches.length,beforeConsent,'no stock requests before explicit consent');
+        await click('Cancel', `document.querySelector('.stock-cost-dialog')`);
+        await wait(`!document.querySelector('.stock-cost-dialog')`);
+        assert.ok(await js(`document.querySelector('.stock-empty').textContent.includes('Magnific is connected')`));
+        await click('Enable Magnific…', `document.querySelector('.stock-empty')`);
+        await wait(`!!document.querySelector('.stock-cost-dialog')`);
+        await click('Enable Stock Tools', `document.querySelector('.stock-cost-dialog')`);
+        await wait(`document.querySelector('.stock-grid')?.textContent.includes('magnific forest 1')`);
+        assert.deepEqual(approvals,['magnific']);
+        assert.equal(searches.at(-1).kind,'video');
+        assert.equal(searches.at(-1).provider,'magnific');
+        // An adapter failure is actionable and must never look like an empty search.
+        await input('.stock-browser input','unsupported');
+        await wait(`!!document.querySelector('.stock-search-errors')`);
+        assert.ok(await js(`document.querySelector('.stock-search-errors').textContent.includes('could not read')`));
+        assert.equal(await js(`document.querySelector('.stock-browser').textContent.includes('No videos found')`),false);
+        await click('Try Again',`document.querySelector('.stock-search-errors')`);
+        await wait(`document.querySelector('.stock-grid')?.textContent.includes('magnific unsupported 1')`);
+        assert.equal(await js(`!!document.querySelector('.stock-search-errors')`),false);
         // Design panel, including the shared global search entry point.
         await js(`document.querySelector('button[title="Design"]').click()`);
         await js(`document.querySelector('.dz-rail [aria-label="Stock"]').click()`);
@@ -180,7 +232,25 @@ if (!electron.app) {
         await pause(200);
         const small = await bounds();
         assert.ok(small.x >= 0 && small.y >= 0 && small.x + small.w <= small.vw && small.y + small.h <= small.vh, 'window stays reachable when app shrinks');
-        console.log(`PASS: click-to-load muted video preview, decoded-frame skimming in both directions, queued seeks, keyboard navigation; Edit and Design filters, pagination, request races, pop-out, docking, shared search, moving, resizing and service dialog. Screenshot: ${image}`);
+        // The same confirmation works inside the main Settings window.
+        await js(`document.querySelector('.stock-window [aria-label="Close"]').click()`);
+        await wait(`!document.querySelector('.stock-window')`);
+        config.providers.find(p=>p.id==='magnific').costAccepted=false;
+        await js(`document.querySelector('button[title^="Edit ("]').click()`);
+        await wait(`!!document.querySelector('button[title^="Settings ("]')`);
+        await js(`localStorage.setItem('settingsPane','design');document.querySelector('button[title^="Settings ("]').click()`);
+        await wait(`document.querySelector('.settings-window [data-stock-provider="magnific"] .stock-service-status')?.textContent.includes('activation needed')`);
+        await click('Enable Magnific…',`document.querySelector('.settings-window [data-stock-provider="magnific"]')`);
+        await wait(`!!document.querySelector('.stock-cost-dialog')`);
+        await pause(200);
+        win.webContents.sendInputEvent({type:'keyDown',keyCode:'Escape'});
+        win.webContents.sendInputEvent({type:'keyUp',keyCode:'Escape'});
+        await wait(`!document.querySelector('.stock-cost-dialog')`);
+        assert.ok(await js(`!!document.querySelector('.settings-window')`),'Escape closes only the confirmation above Settings');
+        assert.deepEqual(approvals,['magnific'],'Escape never accepts credit use');
+        await js(`document.querySelector('.settings-topbar button[title="Close"]').click()`);
+        await wait(`!document.querySelector('.settings-window')`);
+        console.log(`PASS: click-to-load muted video preview, decoded-frame skimming in both directions, queued seeks, keyboard navigation; Magnific activation and cancel, organized service settings, Edit and Design filters, pagination, request races, pop-out, docking, shared search, moving, resizing and service dialog. Screenshot: ${image}`);
         clearTimeout(timeout); win.destroy(); app.exit(0);
       } catch (error) { console.error(error); console.error('Test profile:', profile);fs.writeFileSync(path.join(os.tmpdir(),'reccut-stock-failed.png'),(await win.webContents.capturePage()).toPNG());console.error(await js(`document.elementFromPoint(300,100)?.outerHTML.slice(0,500)`)); clearTimeout(timeout); app.exit(1); }
     });

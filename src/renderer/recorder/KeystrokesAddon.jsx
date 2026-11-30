@@ -151,6 +151,7 @@ function InputOptions({ status, recording, busy, onUpdate }) {
       {status.outdated && <p class="hint warn">The installed add-on cannot highlight pressed keys. <button type="button" class="link-btn" disabled={recording || busy} onClick={onUpdate}>{busy ? 'Updating…' : 'Update Add-on'}</button></p>}
       <Row label="Keys as you press them"><Toggle checked={s.inputPills} onChange={set('inputPills')} /></Row>
       <Row label="Live overlay"><Toggle checked={s.inputOverlay} disabled={!anySource} onChange={set('inputOverlay')} /></Row>
+      {s.inputOverlay && s.inputKeyboard !== 'off' && !recording && <p class="hint">Press keys while this window is focused to test the highlights. Typing in text fields is ignored. Keys in other apps are shown while recording.</p>}
       {s.inputOverlay && anySource && <>
         <Row label="Overlay X"><Slider value={s.inputX} min={0} max={1} onInput={set('inputX')} /></Row>
         <Row label="Overlay Y"><Slider value={s.inputY} min={0} max={1} onInput={set('inputY')} /></Row>

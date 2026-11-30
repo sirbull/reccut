@@ -6,9 +6,9 @@ module.exports=[
  {format:'reccut-image-source-v1',id:'openverse',name:'Openverse',homepage:'https://openverse.org/',hosts:['api.openverse.org'],kinds:['photo'],search:{url:`${ov}images/?q={query}&${filter}`},results:ovImage,
   // ponytail: no illustration search, Openverse's category=illustration times out (504). Pixabay has illustrations.
   searches:{music:{search:{url:`${ov}audio/?q={query}&${filter}&category=music`},results:ovAudio},sfx:{search:{url:`${ov}audio/?q={query}&${filter}&source=freesound`},results:ovAudio}}},
- // ponytail: Magnific publishes tool names but no result schema, so each field lists the likely names.
- // Check against a live tools/list response with an account and trim the lists once known.
+ // Verified against Magnific's authenticated tools/list and stock_search responses.
+ // Search supplies camelCase preview URLs; the licensed file comes from stock_download.
  {format:'reccut-mcp-source-v1',id:'magnific',name:'Magnific',homepage:'https://www.magnific.com/',hosts:['mcp.magnific.com'],server:'https://mcp.magnific.com',tools:{search:'stock_search',details:'stock_get',download:'stock_download'},costsCredits:true,
   kinds:['photo','vector','icon','video'],contentTypes:{photo:'photo',vector:'vector',icon:'icon',video:'video'},
-  results:{items:['results','data','items','resources'],fields:{id:'id',videoPreview:['previews.0.url','video_preview_url','preview_video_url','video.preview.url','preview.video.url'],preview:['thumbnails.0.url','preview_url','preview.url','thumbnail_url','thumbnail.url','thumbnail','image.source.url','image.url','preview'],full:['url','page_url','preview_url','preview.url','thumbnail_url','thumbnail.url','image.source.url'],title:['title','name'],author:['author.name','author','creator.name'],pageUrl:['url','page_url'],license:['license','licenses.0.type'],width:['width','dimensions.width'],height:['height','dimensions.height']}}}
+  results:{items:['results','data','items','resources'],fields:{id:'id',videoPreview:['videoPreviewUrl','previews.0.url','video_preview_url','preview_video_url','video.preview.url','preview.video.url'],preview:['previewUrl','thumbnails.0.url','preview_url','preview.url','thumbnail_url','thumbnail.url','thumbnail','image.source.url','preview'],full:['url','page_url','preview_url','preview.url','thumbnail_url','thumbnail.url','image.source.url'],title:['title','name'],author:['author.name','author','creator.name'],pageUrl:['url','page_url'],license:['license','licenses.0.type'],width:['width','dimensions.width'],height:['height','dimensions.height']}}}
 ];

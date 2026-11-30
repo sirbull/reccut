@@ -522,13 +522,6 @@
  {
   "pane": "design",
   "paneLabel": "Design",
-  "section": "Stock Services",
-  "label": "Stock Services",
-  "kind": "section"
- },
- {
-  "pane": "design",
-  "paneLabel": "Design",
   "section": "Online Resources",
   "label": "Online Resources",
   "kind": "section"
@@ -536,9 +529,16 @@
  {
   "pane": "design",
   "paneLabel": "Design",
-  "section": "Online Resources",
-  "label": "Use this source",
-  "kind": "row"
+  "section": "Stock Services",
+  "label": "Stock Services",
+  "kind": "section"
+ },
+ {
+  "pane": "design",
+  "paneLabel": "Design",
+  "section": "Add a Service",
+  "label": "Add a Service",
+  "kind": "section"
  },
  {
   "pane": "design",

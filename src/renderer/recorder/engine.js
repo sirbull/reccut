@@ -1,5 +1,5 @@
 // Opptaksmotor: kilder, live forhåndsvisning og opptak til separate filer.
-import { signal } from '@preact/signals';
+import { effect, signal } from '@preact/signals';
 import { drawCamera, drawCursor, drawInputOverlay, drawKeys } from '../../shared/render.js';
 import { KEY_LIFE, LAYOUT_ANIM, PAD_BUTTONS, easeOutCubic, isCorner, lerpRect, pipRect, pressLabel, screenArea, ZOOM_RAMP, clamp } from '../../shared/model.js';
 import { containRect } from '../../shared/follow.js';
@@ -8,6 +8,7 @@ import { audioOutputs, audioSink } from '../prefs.js';
 import { recordingAudioChoice, recordingPlan, recordingVideoFormat } from '../../shared/recordingFormats.cjs';
 import { projectFolders } from '../editor/store.js';
 import { createMicMixer, EMPTY_LEVELS, normalizeMix } from './mixer.js';
+import { createInputPreview } from './inputPreview.js';
 
 const api = window.api;
 
@@ -637,13 +638,6 @@ function draw() {
     drawCamera(ctx, cameraVideo, cameraVideo.videoWidth, cameraVideo.videoHeight, cam, s.mirror, cam.h < H * 0.9);
     ctx.restore();
   }
-  if (s.showKeys && s.inputPills) {
-    const nowS = now / 1000;
-    liveKeys = liveKeys.filter((k) => nowS - k.t < KEY_LIFE);
-    drawKeys(ctx, liveKeys.slice(-3).map((k) => ({ label: k.label, age: nowS - k.t })), W, H);
-  }
-  // Vises også før opptaket, så det kan plasseres.
-  if (s.showKeys && s.inputOverlay) drawInputOverlay(ctx, { keyboard: s.inputKeyboard, mouse: s.inputMouse, pad: s.inputPad, held: liveHeld, stick: padStick, x: s.inputX, y: s.inputY }, W, H);
   if (!hasScreen && !hasCamera) {
     ctx.fillStyle = '#1c1c1e';
     ctx.fillRect(0, 0, W, H);
@@ -654,6 +648,14 @@ function draw() {
     ctx.fillText('Choose a screen or camera', W / 2, H / 2);
     ctx.textAlign = 'left';
   }
+  if (s.showKeys && s.inputPills) {
+    const nowS = now / 1000;
+    liveKeys = liveKeys.filter((k) => nowS - k.t < KEY_LIFE);
+    drawKeys(ctx, liveKeys.slice(-3).map((k) => ({ label: k.label, age: nowS - k.t })), W, H);
+  }
+  // Preview remains usable before a screen or camera has been selected.
+  if (s.showKeys && s.inputOverlay) drawInputOverlay(ctx, { keyboard: s.inputKeyboard, mouse: s.inputMouse, pad: s.inputPad,
+    held: new Set([...liveHeld, ...inputPreview.held]), stick: padStick, x: s.inputX, y: s.inputY }, W, H);
 }
 
 // En Worker gir jevn takt også når vinduet ikke er synlig.
@@ -701,6 +703,7 @@ function sendState() {
 export function setActive(active) {
   const wasActive = roomActive;
   roomActive = active;
+  inputPreview.reset();
   if (!active && !recording.value && (!finishing.value || recorders.every((r) => r.rec.state === 'inactive'))) {
     if (countdown.value) abortCountdown();
     releaseDevices();
@@ -760,6 +763,16 @@ api.onInput((e) => {
 
 // Det som er nede akkurat nå, for forhåndsvisningen. Tastatur og mus kommer fra tillegget.
 const liveHeld = new Set();
+const inputPreview = createInputPreview({ target: window,
+  enabled: () => roomActive && !recording.value && !countdown.value && !finishing.value &&
+    settings.value.showKeys && settings.value.inputOverlay && settings.value.inputKeyboard !== 'off',
+  keyboard: () => settings.value.inputKeyboard,
+  onChange: scheduleInputDraw,
+});
+effect(() => {
+  settings.value; recording.value; countdown.value; finishing.value;
+  inputPreview.reset();
+});
 function livePress(name, down, now) {
   const label = down ? pressLabel(name, liveHeld) : null;
   if (label) liveKeys.push({ label, t: now / 1000 });

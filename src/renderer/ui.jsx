@@ -263,19 +263,24 @@ export function Slider({ value, min, max, step = 0.01, onInput, onStart, onCommi
 }
 
 export function Modal({ title, onClose, children, footer, width = 720, class: cls = '' }) {
-  useEffect(() => {
+  const dialog = useRef(null);
+  useLayoutEffect(() => {
     const onKey = (e) => {
-      if (e.key === 'Escape') {
-        e.stopPropagation();
-        onClose?.();
-      }
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      // A nested confirmation owns Escape. Stop other window listeners before
+      // closing it so the same key cannot also dismiss its parent dialog.
+      const visible = [...document.querySelectorAll('.modal[aria-modal="true"]')].filter(el => el.getClientRects().length);
+      if (visible.at(-1) !== dialog.current) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      onClose?.();
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
   }, [onClose]);
   return (
     <div class="modal-backdrop" onPointerDown={(e) => e.target === e.currentTarget && onClose?.()}>
-      <div class={`modal ${cls}`} role="dialog" aria-modal="true" aria-label={title} style={{ width }} onKeyDown={(e) => e.stopPropagation()}>
+      <div ref={dialog} class={`modal ${cls}`} role="dialog" aria-modal="true" aria-label={title} style={{ width }} onKeyDown={(e) => e.stopPropagation()}>
         <header>
           <h2>{title}</h2>
           {onClose && <IconButton icon={X} title="Close" onClick={onClose} />}

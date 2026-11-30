@@ -551,7 +551,7 @@ export function SettingsWindow() {
   };
   useEffect(() => {
     const onKey = (e) => {
-      if (document.querySelector('.subtitle-model-manager')) return;
+      if (document.querySelector('.subtitle-model-manager') || [...document.querySelectorAll('.modal[aria-modal="true"]')].some(el => el.getClientRects().length)) return;
       if (e.key === 'Escape' && !document.querySelector('.kb-key.recording')) {
         e.stopPropagation();
         close();
